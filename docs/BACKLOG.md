@@ -82,7 +82,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** recarregar a página e escolher "Continuar" restaura o estado.
   **Depende de:** T11, T13
 
-- [ ] **T15 — Menus**
+- [x] **T15 — Menus**
   Menu principal (novo jogo, continuar, controles) e menu de pausa.
   **Pronto quando:** é possível começar, pausar, salvar, sair para o menu e continuar.
   **Depende de:** T08, T14
@@ -101,7 +101,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
 
 - [ ] **T18 — Celular do Dani**
   Chamada para o neto(a) com `C`, dicas por contexto, chamadas limitadas e às vezes sem resposta.
-  **Pronto quando:** a dica muda conforme a missão atual e o número de chamadas é limitado por dia.
+  **Pronto quando:** a dica muda conforme a missão atual e o número de chamadas é limitado por dia; a tecla `C` aparece no menu de controles (`src/ui/Menu.ts`).
   **Depende de:** T11, T12
 
 - [ ] **T19 — Bancos**

@@ -17,6 +17,7 @@ import type { UiPanel } from './UiPanel';
 import { GameClock, START_MINUTES } from '../systems/GameClock';
 import { Save, type SaveData } from '../systems/Save';
 import { MAX_ENERGY } from '../player/Player';
+import { MainMenu, PauseMenu } from '../ui/Menu';
 
 const AUTOSAVE_SECONDS = 30;
 
@@ -50,8 +51,8 @@ export class Game {
   /** `?debug` na URL: permite jogar sem pointer lock (olhar arrastando o mouse). */
   readonly debug = new URLSearchParams(location.search).has('debug');
   private readonly timer = new THREE.Timer();
-  private readonly menuEl: HTMLElement;
-  private readonly pauseEl: HTMLElement;
+  private readonly mainMenu: MainMenu;
+  private readonly pauseMenu: PauseMenu;
   private focused: Interactable | null = null;
   private panel: UiPanel | null = null;
   private lastEnergy = 100;
@@ -84,15 +85,28 @@ export class Game {
     this.input = new Input(this.renderer.domElement, this.debug);
     this.input.onLockChange(this.onLockChange);
 
-    // Telas provisórias (substituídas pelos menus na T15).
-    this.menuEl = this.makeOverlay('<h1>Dani Dani na Cidade Inteligente</h1><p>Clique para jogar</p>');
-    this.pauseEl = this.makeOverlay('<h1>Pausado</h1><p>Clique para continuar</p>');
-    this.menuEl.addEventListener('click', () => this.play());
-    this.pauseEl.addEventListener('click', () => this.play());
+    this.mainMenu = new MainMenu(this.container, {
+      hasSave: () => Save.has(),
+      newGame: () => {
+        this.newGame();
+        this.play();
+      },
+      continueGame: () => {
+        if (this.loadGame()) this.play();
+      },
+    });
+    this.pauseMenu = new PauseMenu(this.container, {
+      resume: () => this.play(),
+      save: () => this.save(true),
+      quitToMenu: () => {
+        this.save();
+        this.fsm.change('menu');
+      },
+    });
 
     this.fsm
-      .on('menu', { enter: () => (this.menuEl.hidden = false), exit: () => (this.menuEl.hidden = true) })
-      .on('paused', { enter: () => (this.pauseEl.hidden = false), exit: () => (this.pauseEl.hidden = true) });
+      .on('menu', { enter: () => this.mainMenu.show(), exit: () => this.mainMenu.hide() })
+      .on('paused', { enter: () => this.pauseMenu.show(), exit: () => this.pauseMenu.hide() });
     this.fsm.onChange((to) => {
       this.hud.setVisible(to === 'playing' || to === 'ui');
       this.hud.setUiMode(to === 'ui');
@@ -108,7 +122,7 @@ export class Game {
   play(): void {
     void this.input.requestLock().then((ok) => {
       if (ok || this.debug) this.fsm.change('playing');
-      else if (!this.fsm.is('menu')) this.fsm.change('paused');
+      else this.fsm.change('paused'); // o navegador recusou o mouse: "Continuar" tenta de novo
     });
   }
 
@@ -259,15 +273,6 @@ export class Game {
     this.player.velocity.set(0, 0, 0);
     this.player.yaw = spawn.yaw;
     this.player.pitch = 0;
-  }
-
-  private makeOverlay(html: string): HTMLElement {
-    const el = document.createElement('div');
-    el.className = 'overlay';
-    el.hidden = true;
-    el.innerHTML = `<div class="overlay-box">${html}</div>`;
-    this.container.appendChild(el);
-    return el;
   }
 
   private setupEnvironment(): void {
