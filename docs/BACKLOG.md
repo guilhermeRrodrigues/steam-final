@@ -19,7 +19,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** um colega novo consegue entender o jogo e rodá-lo só lendo os dois arquivos.
   **Depende de:** T01
 
-- [ ] **T03 — Cena base**
+- [x] **T03 — Cena base**
   Renderer, câmera, luz, céu, chão e loop de jogo com `deltaTime`.
   **Pronto quando:** a cena renderiza a 60 fps e se adapta ao redimensionar a janela.
   **Depende de:** T01

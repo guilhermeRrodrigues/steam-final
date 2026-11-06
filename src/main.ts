@@ -1,3 +1,8 @@
-import * as THREE from 'three';
+import './styles/ui.css';
+import { Game } from './core/Game';
 
-console.log(`Dani Dani na Cidade Inteligente — three r${THREE.REVISION}`);
+const container = document.getElementById('app');
+if (!container) throw new Error('#app não encontrado');
+
+const game = new Game(container);
+game.start();
