@@ -14,7 +14,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** `npm install`, `npm run dev` e `npm run build` funcionam sem erros.
   **Depende de:** —
 
-- [ ] **T02 — Documentação inicial**
+- [x] **T02 — Documentação inicial**
   `docs/GDD.md` (premissa, personagens, mecânicas, finais) e `README.md` (como rodar).
   **Pronto quando:** um colega novo consegue entender o jogo e rodá-lo só lendo os dois arquivos.
   **Depende de:** T01
