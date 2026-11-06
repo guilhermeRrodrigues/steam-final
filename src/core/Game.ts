@@ -14,7 +14,11 @@ import dialogueData from '../data/dialogues.json';
 import { DialogueRunner, type DialogueDef } from '../systems/Dialogue';
 import { DialogueBox } from '../ui/DialogueBox';
 import type { UiPanel } from './UiPanel';
-import { GameClock } from '../systems/GameClock';
+import { GameClock, START_MINUTES } from '../systems/GameClock';
+import { Save, type SaveData } from '../systems/Save';
+import { MAX_ENERGY } from '../player/Player';
+
+const AUTOSAVE_SECONDS = 30;
 
 /**
  * Estados do jogo:
@@ -51,6 +55,7 @@ export class Game {
   private focused: Interactable | null = null;
   private panel: UiPanel | null = null;
   private lastEnergy = 100;
+  private autosaveTimer = 0;
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -127,8 +132,57 @@ export class Game {
 
   private onLockChange = (locked: boolean): void => {
     if (locked) this.fsm.change('playing');
-    else if (this.fsm.is('playing')) this.fsm.change('paused');
+    else if (this.fsm.is('playing')) {
+      this.fsm.change('paused');
+      this.save(); // salva ao pausar
+    }
   };
+
+  // ---------- Novo jogo / salvar / carregar ----------
+
+  /** Começa do zero (apaga o progresso atual da memória, não o save). */
+  newGame(): void {
+    this.flags.load({});
+    this.clock.minutes = START_MINUTES;
+    this.placePlayerAtSpawn();
+    this.player.energy = MAX_ENERGY;
+    this.player.addEnergy(0);
+    this.lastEnergy = MAX_ENERGY;
+    this.autosaveTimer = 0;
+  }
+
+  /** Carrega o jogo salvo. Retorna false se não houver save válido. */
+  loadGame(): boolean {
+    const data = Save.load();
+    if (!data) return false;
+    this.applySave(data);
+    return true;
+  }
+
+  save(notify = false): void {
+    if (this.fsm.is('menu')) return;
+    const p = this.player;
+    const ok = Save.write({
+      player: { x: p.position.x, z: p.position.z, yaw: p.yaw, pitch: p.pitch, energy: p.energy },
+      flags: this.flags.toJSON(),
+      clockMinutes: this.clock.minutes,
+    });
+    if (notify) this.hud.toast(ok ? 'Jogo salvo.' : 'Não foi possível salvar neste navegador.');
+  }
+
+  private applySave(data: SaveData): void {
+    this.flags.load(data.flags);
+    this.clock.minutes = data.clockMinutes;
+    const p = this.player;
+    p.position.set(data.player.x, 0, data.player.z);
+    p.velocity.set(0, 0, 0);
+    p.yaw = data.player.yaw;
+    p.pitch = data.player.pitch;
+    p.energy = MAX_ENERGY;
+    p.addEnergy(data.player.energy - MAX_ENERGY);
+    this.lastEnergy = p.energy;
+    this.autosaveTimer = 0;
+  }
 
   // ---------- Loop ----------
 
@@ -152,6 +206,11 @@ export class Game {
         this.checkEnergyWarnings();
         this.player.applyToCamera(this.camera);
         this.updateInteraction();
+        this.autosaveTimer += dt;
+        if (this.autosaveTimer >= AUTOSAVE_SECONDS) {
+          this.autosaveTimer = 0;
+          this.save();
+        }
         break;
       case 'ui':
         this.panel?.update(dt, this.input);

@@ -77,7 +77,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** com energia baixa o jogador fica visivelmente mais lento e não consegue correr.
   **Depende de:** T04
 
-- [ ] **T14 — Salvamento**
+- [x] **T14 — Salvamento**
   Salvar/carregar em localStorage (posição, flags, missões, energia, hora).
   **Pronto quando:** recarregar a página e escolher "Continuar" restaura o estado.
   **Depende de:** T11, T13
