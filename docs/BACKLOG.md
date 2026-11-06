@@ -9,7 +9,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
 
 ## M0 – Fundação
 
-- [ ] **T01 — Inicializar o projeto**
+- [x] **T01 — Inicializar o projeto**
   Vite + TypeScript + Three.js (`package.json`, `tsconfig.json`, `vite.config.ts`, `.gitignore`).
   **Pronto quando:** `npm install`, `npm run dev` e `npm run build` funcionam sem erros.
   **Depende de:** —
