@@ -1,20 +1,33 @@
 import * as THREE from 'three';
 import { Input } from './Input';
+import { StateMachine } from './StateMachine';
 import { Player } from '../player/Player';
 import { City } from '../world/City';
 
-/** Núcleo do jogo: renderer, cena, câmera e loop principal. */
+/**
+ * Estados do jogo:
+ * - menu: tela inicial (câmera girando devagar)
+ * - playing: jogando, mouse capturado
+ * - paused: pausado (Esc)
+ * - ui: alguma interface aberta (diálogo, totem, celular); mouse livre, mundo parado
+ * - ending: tela final
+ */
+export type GameState = 'menu' | 'playing' | 'paused' | 'ui' | 'ending';
+
+/** Núcleo do jogo: renderer, cena, câmera, estados e loop principal. */
 export class Game {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   readonly input: Input;
+  readonly fsm = new StateMachine<GameState>('menu');
   readonly player = new Player();
   readonly city: City;
   /** `?debug` na URL: permite jogar sem pointer lock (olhar arrastando o mouse). */
   readonly debug = new URLSearchParams(location.search).has('debug');
   private readonly timer = new THREE.Timer();
-  private readonly overlay: HTMLElement;
+  private readonly menuEl: HTMLElement;
+  private readonly pauseEl: HTMLElement;
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -26,60 +39,55 @@ export class Game {
     this.container.appendChild(this.renderer.domElement);
 
     this.camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 400);
-    this.camera.position.set(0, 1.6, 0);
-
     this.setupEnvironment();
     window.addEventListener('resize', this.onResize);
 
     this.city = new City();
     this.scene.add(this.city.group);
-    const { spawn } = this.city.spots;
-    this.player.position.set(spawn.x, 0, spawn.z);
-    this.player.yaw = spawn.yaw;
+    this.placePlayerAtSpawn();
 
     this.input = new Input(this.renderer.domElement, this.debug);
+    this.input.onLockChange(this.onLockChange);
 
-    this.overlay = document.createElement('div');
-    this.overlay.className = 'overlay';
-    this.overlay.innerHTML = '<div class="overlay-box"><h1>Clique para jogar</h1><p>WASD para andar · Mouse para olhar · Shift para correr · Esc libera o mouse</p></div>';
-    this.container.appendChild(this.overlay);
-    this.overlay.addEventListener('click', () => {
-      void this.input.requestLock().then((ok) => {
-        if (!ok && this.debug) this.overlay.hidden = true;
-      });
+    // Telas provisórias (substituídas pelos menus na T15).
+    this.menuEl = this.makeOverlay('<h1>Dani Dani na Cidade Inteligente</h1><p>Clique para jogar</p>');
+    this.pauseEl = this.makeOverlay('<h1>Pausado</h1><p>Clique para continuar</p>');
+    this.menuEl.addEventListener('click', () => this.play());
+    this.pauseEl.addEventListener('click', () => this.play());
+
+    this.fsm
+      .on('menu', { enter: () => (this.menuEl.hidden = false), exit: () => (this.menuEl.hidden = true) })
+      .on('paused', { enter: () => (this.pauseEl.hidden = false), exit: () => (this.pauseEl.hidden = true) });
+    this.fsm.start();
+  }
+
+  // ---------- Estados ----------
+
+  /** Entra (ou volta) no modo de jogo. Deve ser chamado a partir de uma ação do usuário. */
+  play(): void {
+    void this.input.requestLock().then((ok) => {
+      if (ok || this.debug) this.fsm.change('playing');
+      else if (!this.fsm.is('menu')) this.fsm.change('paused');
     });
-    this.input.onLockChange((locked) => (this.overlay.hidden = locked));
   }
 
-  private setupEnvironment(): void {
-    const skyColor = new THREE.Color('#cfe6f2');
-    this.scene.background = skyColor;
-    this.scene.fog = new THREE.Fog(skyColor, 40, 140);
-
-    const hemi = new THREE.HemisphereLight('#e8f4ff', '#9a9488', 1.4);
-    this.scene.add(hemi);
-
-    const sun = new THREE.DirectionalLight('#fff6e5', 2.2);
-    sun.position.set(30, 50, 20);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    const s = 60;
-    sun.shadow.camera.left = -s;
-    sun.shadow.camera.right = s;
-    sun.shadow.camera.top = s;
-    sun.shadow.camera.bottom = -s;
-    sun.shadow.camera.far = 150;
-    sun.shadow.bias = -0.0005;
-    this.scene.add(sun);
-
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(400, 400),
-      new THREE.MeshStandardMaterial({ color: '#b9c4a8' }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    this.scene.add(ground);
+  /** Abre uma interface (diálogo, totem...): libera o mouse e congela o mundo. */
+  openUI(): void {
+    this.fsm.change('ui');
+    this.input.releaseLock();
   }
+
+  /** Fecha a interface aberta e volta a jogar. */
+  closeUI(): void {
+    if (this.fsm.is('ui')) this.play();
+  }
+
+  private onLockChange = (locked: boolean): void => {
+    if (locked) this.fsm.change('playing');
+    else if (this.fsm.is('playing')) this.fsm.change('paused');
+  };
+
+  // ---------- Loop ----------
 
   start(): void {
     this.renderer.setAnimationLoop(this.frame);
@@ -93,15 +101,64 @@ export class Game {
     this.renderer.render(this.scene, this.camera);
   };
 
-  private get active(): boolean {
-    return this.input.isLocked || (this.debug && this.overlay.hidden === true);
-  }
-
   private update(dt: number): void {
-    if (this.active) this.player.update(dt, this.input, this.city.colliders);
-    else this.input.consumeMouse();
+    switch (this.fsm.state) {
+      case 'playing':
+        this.player.update(dt, this.input, this.city.colliders);
+        break;
+      case 'menu':
+        this.player.yaw += dt * 0.05; // câmera de vitrine
+        break;
+      default:
+        break;
+    }
+    if (!this.fsm.is('playing')) this.input.consumeMouse();
     this.player.applyToCamera(this.camera);
     this.input.endFrame();
+  }
+
+  // ---------- Auxiliares ----------
+
+  placePlayerAtSpawn(): void {
+    const { spawn } = this.city.spots;
+    this.player.position.set(spawn.x, 0, spawn.z);
+    this.player.velocity.set(0, 0, 0);
+    this.player.yaw = spawn.yaw;
+    this.player.pitch = 0;
+  }
+
+  private makeOverlay(html: string): HTMLElement {
+    const el = document.createElement('div');
+    el.className = 'overlay';
+    el.hidden = true;
+    el.innerHTML = `<div class="overlay-box">${html}</div>`;
+    this.container.appendChild(el);
+    return el;
+  }
+
+  private setupEnvironment(): void {
+    const skyColor = new THREE.Color('#cfe6f2');
+    this.scene.background = skyColor;
+    this.scene.fog = new THREE.Fog(skyColor, 40, 140);
+
+    this.scene.add(new THREE.HemisphereLight('#e8f4ff', '#9a9488', 1.4));
+
+    const sun = new THREE.DirectionalLight('#fff6e5', 2.2);
+    sun.position.set(30, 50, 20);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    const s = 60;
+    Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, far: 150 });
+    sun.shadow.bias = -0.0005;
+    this.scene.add(sun);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(400, 400),
+      new THREE.MeshStandardMaterial({ color: '#b9c4a8' }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    this.scene.add(ground);
   }
 
   private onResize = (): void => {

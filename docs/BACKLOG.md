@@ -47,7 +47,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
 
 ## M1 – Sistemas
 
-- [ ] **T08 — Input e máquina de estados**
+- [x] **T08 — Input e máquina de estados**
   `src/core/Input.ts` centralizado e `src/core/StateMachine.ts` (menu, jogo, pausa, UI, final).
   **Pronto quando:** nenhum outro módulo escuta teclado diretamente; trocar de estado pausa/retoma o jogo.
   **Depende de:** T04
