@@ -29,7 +29,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** o jogador anda e olha em volta; `Esc` libera o mouse.
   **Depende de:** T03
 
-- [ ] **T05 — Bairro de teste**
+- [x] **T05 — Bairro de teste**
   Prédios em cubos, ruas e calçadas (`src/world/City.ts`).
   **Pronto quando:** existe um bairro navegável com pelo menos 3 quarteirões.
   **Depende de:** T03

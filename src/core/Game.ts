@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Input } from './Input';
 import { Player } from '../player/Player';
+import { City } from '../world/City';
 
 /** Núcleo do jogo: renderer, cena, câmera e loop principal. */
 export class Game {
@@ -9,6 +10,7 @@ export class Game {
   readonly camera: THREE.PerspectiveCamera;
   readonly input: Input;
   readonly player = new Player();
+  readonly city: City;
   /** `?debug` na URL: permite jogar sem pointer lock (olhar arrastando o mouse). */
   readonly debug = new URLSearchParams(location.search).has('debug');
   private readonly timer = new THREE.Timer();
@@ -28,6 +30,12 @@ export class Game {
 
     this.setupEnvironment();
     window.addEventListener('resize', this.onResize);
+
+    this.city = new City();
+    this.scene.add(this.city.group);
+    const { spawn } = this.city.spots;
+    this.player.position.set(spawn.x, 0, spawn.z);
+    this.player.yaw = spawn.yaw;
 
     this.input = new Input(this.renderer.domElement, this.debug);
 
