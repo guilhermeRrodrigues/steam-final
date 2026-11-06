@@ -6,3 +6,6 @@ if (!container) throw new Error('#app não encontrado');
 
 const game = new Game(container);
 game.start();
+
+// Acesso para depuração no console do navegador.
+(window as unknown as { game: Game }).game = game;

@@ -24,7 +24,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** a cena renderiza a 60 fps e se adapta ao redimensionar a janela.
   **Depende de:** T01
 
-- [ ] **T04 — Controles em primeira pessoa**
+- [x] **T04 — Controles em primeira pessoa**
   PointerLock, WASD + mouse, tela "clique para jogar".
   **Pronto quando:** o jogador anda e olha em volta; `Esc` libera o mouse.
   **Depende de:** T03

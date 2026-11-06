@@ -1,11 +1,18 @@
 import * as THREE from 'three';
+import { Input } from './Input';
+import { Player } from '../player/Player';
 
 /** Núcleo do jogo: renderer, cena, câmera e loop principal. */
 export class Game {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
+  readonly input: Input;
+  readonly player = new Player();
+  /** `?debug` na URL: permite jogar sem pointer lock (olhar arrastando o mouse). */
+  readonly debug = new URLSearchParams(location.search).has('debug');
   private readonly timer = new THREE.Timer();
+  private readonly overlay: HTMLElement;
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -21,6 +28,19 @@ export class Game {
 
     this.setupEnvironment();
     window.addEventListener('resize', this.onResize);
+
+    this.input = new Input(this.renderer.domElement, this.debug);
+
+    this.overlay = document.createElement('div');
+    this.overlay.className = 'overlay';
+    this.overlay.innerHTML = '<div class="overlay-box"><h1>Clique para jogar</h1><p>WASD para andar · Mouse para olhar · Shift para correr · Esc libera o mouse</p></div>';
+    this.container.appendChild(this.overlay);
+    this.overlay.addEventListener('click', () => {
+      void this.input.requestLock().then((ok) => {
+        if (!ok && this.debug) this.overlay.hidden = true;
+      });
+    });
+    this.input.onLockChange((locked) => (this.overlay.hidden = locked));
   }
 
   private setupEnvironment(): void {
@@ -65,8 +85,15 @@ export class Game {
     this.renderer.render(this.scene, this.camera);
   };
 
-  protected update(_dt: number): void {
-    // Preenchido pelas próximas tasks (jogador, sistemas, UI).
+  private get active(): boolean {
+    return this.input.isLocked || (this.debug && this.overlay.hidden === true);
+  }
+
+  private update(dt: number): void {
+    if (this.active) this.player.update(dt, this.input);
+    else this.input.consumeMouse();
+    this.player.applyToCamera(this.camera);
+    this.input.endFrame();
   }
 
   private onResize = (): void => {

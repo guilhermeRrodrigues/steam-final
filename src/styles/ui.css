@@ -3,3 +3,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
 body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #fff; }
 #app { position: fixed; inset: 0; }
 #app canvas { display: block; }
+
+.overlay {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: rgba(10, 20, 30, 0.55); cursor: pointer; z-index: 10;
+}
+.overlay[hidden] { display: none; }
+.overlay-box { text-align: center; padding: 2rem 3rem; border-radius: 16px; background: rgba(0, 0, 0, 0.45); }
+.overlay-box h1 { margin: 0 0 0.5rem; font-size: 2.2rem; }
+.overlay-box p { margin: 0; opacity: 0.85; }
