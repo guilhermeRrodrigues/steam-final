@@ -14,6 +14,7 @@ import dialogueData from '../data/dialogues.json';
 import { DialogueRunner, type DialogueDef } from '../systems/Dialogue';
 import { DialogueBox } from '../ui/DialogueBox';
 import type { UiPanel } from './UiPanel';
+import { GameClock } from '../systems/GameClock';
 
 /**
  * Estados do jogo:
@@ -41,6 +42,7 @@ export class Game {
   readonly quests = new Quests(questData as QuestDef[], this.flags);
   readonly dialogue: DialogueRunner = new DialogueRunner(dialogueData as Record<string, DialogueDef>, this.flags);
   readonly dialogueBox: DialogueBox;
+  readonly clock = new GameClock();
   /** `?debug` na URL: permite jogar sem pointer lock (olhar arrastando o mouse). */
   readonly debug = new URLSearchParams(location.search).has('debug');
   private readonly timer = new THREE.Timer();
@@ -88,6 +90,7 @@ export class Game {
       .on('paused', { enter: () => (this.pauseEl.hidden = false), exit: () => (this.pauseEl.hidden = true) });
     this.fsm.onChange((to) => {
       this.hud.setVisible(to === 'playing' || to === 'ui');
+      this.hud.setUiMode(to === 'ui');
       if (to !== 'playing') this.setFocus(null);
     });
     this.fsm.start();
@@ -144,6 +147,7 @@ export class Game {
   private update(dt: number): void {
     switch (this.fsm.state) {
       case 'playing':
+        this.clock.update(dt);
         this.player.update(dt, this.input, this.city.colliders);
         this.checkEnergyWarnings();
         this.player.applyToCamera(this.camera);
@@ -163,6 +167,9 @@ export class Game {
       if (npc.group.position.distanceTo(this.player.position) < 6) npc.lookAt(this.player.position, dt);
     }
     this.player.applyToCamera(this.camera);
+    this.hud.setQuest(this.quests.current());
+    this.hud.setClock(this.clock.format());
+    this.hud.setEnergy(this.player.energy);
     this.input.endFrame();
   }
 

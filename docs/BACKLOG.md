@@ -67,7 +67,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** missões avançam automaticamente quando as flags exigidas são definidas.
   **Depende de:** T08
 
-- [ ] **T12 — HUD**
+- [x] **T12 — HUD**
   Barra de energia, objetivo atual e relógio do jogo.
   **Pronto quando:** o HUD reflete energia, objetivo e hora em tempo real.
   **Depende de:** T11, T13
