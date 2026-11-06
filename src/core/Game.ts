@@ -98,7 +98,7 @@ export class Game {
   }
 
   private update(dt: number): void {
-    if (this.active) this.player.update(dt, this.input);
+    if (this.active) this.player.update(dt, this.input, this.city.colliders);
     else this.input.consumeMouse();
     this.player.applyToCamera(this.camera);
     this.input.endFrame();

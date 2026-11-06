@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import type { Input } from '../core/Input';
+import type { Colliders } from '../world/Colliders';
 
 const EYE_HEIGHT = 1.6;
 const WALK_SPEED = 2.2; // m/s — Dani anda devagar
 const RUN_SPEED = 3.6;
 const ACCEL = 10;
 const MAX_PITCH = Math.PI / 2 - 0.05;
+const RADIUS = 0.35;
 
 /** Jogador em primeira pessoa: posição, direção do olhar e movimento. */
 export class Player {
@@ -17,7 +19,7 @@ export class Player {
   private bobPhase = 0;
   private bobAmount = 0;
 
-  update(dt: number, input: Input): void {
+  update(dt: number, input: Input, colliders: Colliders): void {
     // Olhar
     const { dx, dy } = input.consumeMouse();
     this.yaw -= dx * input.sensitivity;
@@ -42,6 +44,7 @@ export class Player {
     const t = 1 - Math.exp(-ACCEL * dt);
     this.velocity.lerp(target, t);
     this.position.addScaledVector(this.velocity, dt);
+    colliders.resolveCircle(this.position, RADIUS, this.velocity);
 
     // Balanço da cabeça ao andar
     const horizSpeed = this.velocity.length();

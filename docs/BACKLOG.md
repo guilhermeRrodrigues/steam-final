@@ -34,7 +34,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** existe um bairro navegável com pelo menos 3 quarteirões.
   **Depende de:** T03
 
-- [ ] **T06 — Colisão**
+- [x] **T06 — Colisão**
   Colisão AABB entre jogador e prédios (`src/world/Colliders.ts`).
   **Pronto quando:** o jogador não atravessa prédios e desliza ao encostar neles.
   **Depende de:** T04, T05
