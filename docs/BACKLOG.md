@@ -52,7 +52,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** nenhum outro módulo escuta teclado diretamente; trocar de estado pausa/retoma o jogo.
   **Depende de:** T04
 
-- [ ] **T09 — Interação**
+- [x] **T09 — Interação**
   Raycast a partir da câmera + prompt "[E] Interagir" (`src/world/Interactable.ts`).
   **Pronto quando:** olhar para um objeto interativo mostra o prompt e `E` dispara sua ação.
   **Depende de:** T08

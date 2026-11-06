@@ -3,6 +3,10 @@ import { Input } from './Input';
 import { StateMachine } from './StateMachine';
 import { Player } from '../player/Player';
 import { City } from '../world/City';
+import { Interactables, type Interactable } from '../world/Interactable';
+import { setupInteractions } from '../world/Interactions';
+import type { Npc } from '../world/Npc';
+import { Hud } from '../ui/Hud';
 
 /**
  * Estados do jogo:
@@ -23,11 +27,15 @@ export class Game {
   readonly fsm = new StateMachine<GameState>('menu');
   readonly player = new Player();
   readonly city: City;
+  readonly interactables = new Interactables();
+  readonly npcs: Npc[] = [];
+  readonly hud: Hud;
   /** `?debug` na URL: permite jogar sem pointer lock (olhar arrastando o mouse). */
   readonly debug = new URLSearchParams(location.search).has('debug');
   private readonly timer = new THREE.Timer();
   private readonly menuEl: HTMLElement;
   private readonly pauseEl: HTMLElement;
+  private focused: Interactable | null = null;
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -46,6 +54,9 @@ export class Game {
     this.scene.add(this.city.group);
     this.placePlayerAtSpawn();
 
+    this.hud = new Hud(this.container);
+    setupInteractions(this);
+
     this.input = new Input(this.renderer.domElement, this.debug);
     this.input.onLockChange(this.onLockChange);
 
@@ -58,7 +69,12 @@ export class Game {
     this.fsm
       .on('menu', { enter: () => (this.menuEl.hidden = false), exit: () => (this.menuEl.hidden = true) })
       .on('paused', { enter: () => (this.pauseEl.hidden = false), exit: () => (this.pauseEl.hidden = true) });
+    this.fsm.onChange((to) => {
+      this.hud.setVisible(to === 'playing' || to === 'ui');
+      if (to !== 'playing') this.setFocus(null);
+    });
     this.fsm.start();
+    this.hud.setVisible(false);
   }
 
   // ---------- Estados ----------
@@ -105,6 +121,8 @@ export class Game {
     switch (this.fsm.state) {
       case 'playing':
         this.player.update(dt, this.input, this.city.colliders);
+        this.player.applyToCamera(this.camera);
+        this.updateInteraction();
         break;
       case 'menu':
         this.player.yaw += dt * 0.05; // câmera de vitrine
@@ -113,8 +131,21 @@ export class Game {
         break;
     }
     if (!this.fsm.is('playing')) this.input.consumeMouse();
+    for (const npc of this.npcs) {
+      if (npc.group.position.distanceTo(this.player.position) < 6) npc.lookAt(this.player.position, dt);
+    }
     this.player.applyToCamera(this.camera);
     this.input.endFrame();
+  }
+
+  private updateInteraction(): void {
+    this.setFocus(this.interactables.pick(this.camera));
+    if (this.focused && this.input.wasPressed('KeyE')) this.focused.onInteract();
+  }
+
+  private setFocus(item: Interactable | null): void {
+    this.focused = item;
+    this.hud.setPrompt(item ? Interactables.labelOf(item) : null);
   }
 
   // ---------- Auxiliares ----------

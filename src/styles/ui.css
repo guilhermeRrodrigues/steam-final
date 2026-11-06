@@ -12,3 +12,26 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; co
 .overlay-box { text-align: center; padding: 2rem 3rem; border-radius: 16px; background: rgba(0, 0, 0, 0.45); }
 .overlay-box h1 { margin: 0 0 0.5rem; font-size: 2.2rem; }
 .overlay-box p { margin: 0; opacity: 0.85; }
+
+/* ---------- HUD ---------- */
+.hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.hud[hidden] { display: none; }
+.crosshair {
+  position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+.prompt {
+  position: absolute; left: 50%; top: calc(50% + 28px); transform: translateX(-50%);
+  padding: 6px 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.6); font-size: 1.05rem; white-space: nowrap;
+}
+.prompt[hidden] { display: none; }
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 0.25em; text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 4px; font-family: inherit; font-weight: 700;
+}
+.toasts { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; }
+.toast {
+  padding: 10px 16px; border-radius: 10px; background: rgba(15, 30, 45, 0.85); font-size: 1rem;
+  max-width: 70vw; transition: opacity 0.5s, transform 0.5s;
+}
+.toast.out { opacity: 0; transform: translateY(-8px); }
