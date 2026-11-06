@@ -72,7 +72,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** o HUD reflete energia, objetivo e hora em tempo real.
   **Depende de:** T11, T13
 
-- [ ] **T13 — Energia e cansaço**
+- [x] **T13 — Energia e cansaço**
   Correr gasta energia, o tempo reduz energia, velocidade cai com energia baixa.
   **Pronto quando:** com energia baixa o jogador fica visivelmente mais lento e não consegue correr.
   **Depende de:** T04

@@ -48,6 +48,7 @@ export class Game {
   private readonly pauseEl: HTMLElement;
   private focused: Interactable | null = null;
   private panel: UiPanel | null = null;
+  private lastEnergy = 100;
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -144,6 +145,7 @@ export class Game {
     switch (this.fsm.state) {
       case 'playing':
         this.player.update(dt, this.input, this.city.colliders);
+        this.checkEnergyWarnings();
         this.player.applyToCamera(this.camera);
         this.updateInteraction();
         break;
@@ -162,6 +164,15 @@ export class Game {
     }
     this.player.applyToCamera(this.camera);
     this.input.endFrame();
+  }
+
+  /** Avisa quando a energia cruza limites importantes. */
+  private checkEnergyWarnings(): void {
+    const e = this.player.energy;
+    const crossed = (t: number) => this.lastEnergy >= t && e < t;
+    if (crossed(40)) this.hud.toast('Dani está ficando cansado...');
+    if (crossed(15)) this.hud.toast('Sem fôlego! Dani precisa descansar.');
+    this.lastEnergy = e;
   }
 
   private updateInteraction(): void {
