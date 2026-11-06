@@ -57,7 +57,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** olhar para um objeto interativo mostra o prompt e `E` dispara sua ação.
   **Depende de:** T08
 
-- [ ] **T10 — Caixa de diálogo**
+- [x] **T10 — Caixa de diálogo**
   Lê `src/data/dialogues.json`, mostra falas e opções de escolha.
   **Pronto quando:** um NPC de teste tem diálogo com pelo menos uma escolha que altera uma flag.
   **Depende de:** T09, T11

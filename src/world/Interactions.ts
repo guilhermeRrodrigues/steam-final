@@ -4,7 +4,7 @@ import { aabbFromCenter } from './Colliders';
 
 /** Coloca NPCs e objetos interativos da cidade e define o que acontece ao usar cada um. */
 export function setupInteractions(game: Game): void {
-  const { city, interactables, hud, flags } = game;
+  const { city, interactables, hud, dialogue } = game;
 
   // Vizinha: Dona Cida
   const cida = new Npc('Dona Cida', { body: '#b0577a', hair: '#cfcfcf' });
@@ -17,8 +17,12 @@ export function setupInteractions(game: Game): void {
     object: cida.group,
     label: 'Falar com Dona Cida',
     onInteract: () => {
-      hud.toast('Dona Cida: "Bom dia, vizinho!"');
-      flags.set('talked_cida');
+      const id = dialogue.pick([
+        { if: '!talked_cida', id: 'cida_intro' },
+        { if: '!has_digital_id', id: 'cida_sem_id' },
+        { id: 'cida_com_id' },
+      ]);
+      if (id) game.talk(id);
     },
   });
 

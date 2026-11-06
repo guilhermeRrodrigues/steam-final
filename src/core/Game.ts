@@ -10,6 +10,10 @@ import { Hud } from '../ui/Hud';
 import { Flags } from '../systems/Flags';
 import { Quests, type QuestDef } from '../systems/Quests';
 import questData from '../data/quests.json';
+import dialogueData from '../data/dialogues.json';
+import { DialogueRunner, type DialogueDef } from '../systems/Dialogue';
+import { DialogueBox } from '../ui/DialogueBox';
+import type { UiPanel } from './UiPanel';
 
 /**
  * Estados do jogo:
@@ -35,12 +39,15 @@ export class Game {
   readonly hud: Hud;
   readonly flags = new Flags();
   readonly quests = new Quests(questData as QuestDef[], this.flags);
+  readonly dialogue: DialogueRunner = new DialogueRunner(dialogueData as Record<string, DialogueDef>, this.flags);
+  readonly dialogueBox: DialogueBox;
   /** `?debug` na URL: permite jogar sem pointer lock (olhar arrastando o mouse). */
   readonly debug = new URLSearchParams(location.search).has('debug');
   private readonly timer = new THREE.Timer();
   private readonly menuEl: HTMLElement;
   private readonly pauseEl: HTMLElement;
   private focused: Interactable | null = null;
+  private panel: UiPanel | null = null;
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -63,6 +70,7 @@ export class Game {
     this.quests.onEvent((e) =>
       this.hud.toast(e.type === 'completed' ? `✔ Missão concluída: ${e.quest.title}` : `Nova missão: ${e.quest.title}`),
     );
+    this.dialogueBox = new DialogueBox(this.container, this.dialogue);
     setupInteractions(this);
 
     this.input = new Input(this.renderer.domElement, this.debug);
@@ -96,14 +104,21 @@ export class Game {
   }
 
   /** Abre uma interface (diálogo, totem...): libera o mouse e congela o mundo. */
-  openUI(): void {
+  openUI(panel: UiPanel | null = null): void {
+    this.panel = panel;
     this.fsm.change('ui');
     this.input.releaseLock();
   }
 
   /** Fecha a interface aberta e volta a jogar. */
   closeUI(): void {
+    this.panel = null;
     if (this.fsm.is('ui')) this.play();
+  }
+
+  /** Inicia um diálogo pelo id de `dialogues.json`. */
+  talk(id: string): void {
+    if (this.dialogueBox.open(id, () => this.closeUI())) this.openUI(this.dialogueBox);
   }
 
   private onLockChange = (locked: boolean): void => {
@@ -131,6 +146,9 @@ export class Game {
         this.player.update(dt, this.input, this.city.colliders);
         this.player.applyToCamera(this.camera);
         this.updateInteraction();
+        break;
+      case 'ui':
+        this.panel?.update(dt, this.input);
         break;
       case 'menu':
         this.player.yaw += dt * 0.05; // câmera de vitrine

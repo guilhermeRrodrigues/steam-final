@@ -1,0 +1,72 @@
+{
+  "cida_intro": {
+    "start": "oi",
+    "nodes": {
+      "oi": {
+        "speaker": "Dona Cida",
+        "text": "Ah, você deve ser o vizinho novo! Seja bem-vindo a Nova Aurora, a cidade mais inteligente do país... pelo menos é o que dizem as placas.",
+        "next": "apresenta"
+      },
+      "apresenta": {
+        "speaker": "Dani",
+        "text": "(Ela parece simpática.)",
+        "choices": [
+          { "text": "Prazer, sou o Daniel. Mas pode me chamar de Dani Dani.", "next": "nome" },
+          { "text": "Obrigado. A senhora sabe onde posso procurar emprego?", "next": "id" }
+        ]
+      },
+      "nome": {
+        "speaker": "Dona Cida",
+        "text": "Dani Dani! Que nome alegre. E o que te traz pra cá?",
+        "next": "motivo"
+      },
+      "motivo": {
+        "speaker": "Dani",
+        "text": "Vim ficar perto da família. Mas a aposentadoria não dá conta... preciso arrumar um trabalho.",
+        "next": "id"
+      },
+      "id": {
+        "speaker": "Dona Cida",
+        "text": "Emprego? Aqui tudo começa pelo tal ID Digital. Sem ele você não existe pra cidade: nem ônibus, nem posto de saúde, nem vaga de emprego.",
+        "next": "totem"
+      },
+      "totem": {
+        "speaker": "Dona Cida",
+        "text": "O Totem Cidadão fica na Praça da Inovação, seguindo a rua até o centro. Vá com paciência... e com os óculos.",
+        "choices": [
+          { "text": "Não tem um atendente que possa me ajudar?", "next": "atendente" },
+          { "text": "Pode deixar, vou lá agora.", "next": "fim" }
+        ]
+      },
+      "atendente": {
+        "speaker": "Dona Cida",
+        "text": "Tinha. Fecharam o balcão da prefeitura ano passado. Disseram que era \"mais eficiente\". Pra quem, eu não sei.",
+        "set": { "knows_no_human_service": true },
+        "next": "fim"
+      },
+      "fim": {
+        "speaker": "Dona Cida",
+        "text": "Boa sorte, vizinho. Se precisar, estou sempre por aqui.",
+        "set": { "talked_cida": true }
+      }
+    }
+  },
+  "cida_sem_id": {
+    "start": "a",
+    "nodes": {
+      "a": {
+        "speaker": "Dona Cida",
+        "text": "E aí, Dani Dani? Já conseguiu conversar com aquela máquina da praça?"
+      }
+    }
+  },
+  "cida_com_id": {
+    "start": "a",
+    "nodes": {
+      "a": {
+        "speaker": "Dona Cida",
+        "text": "Conseguiu o ID Digital? Milagre! Eu tentei três vezes e ela disse que meu rosto \"não corresponde ao cadastro\". É o mesmo rosto há 74 anos."
+      }
+    }
+  }
+}
