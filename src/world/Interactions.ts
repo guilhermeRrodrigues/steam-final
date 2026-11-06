@@ -4,7 +4,7 @@ import { aabbFromCenter } from './Colliders';
 
 /** Coloca NPCs e objetos interativos da cidade e define o que acontece ao usar cada um. */
 export function setupInteractions(game: Game): void {
-  const { city, interactables, hud } = game;
+  const { city, interactables, hud, flags } = game;
 
   // Vizinha: Dona Cida
   const cida = new Npc('Dona Cida', { body: '#b0577a', hair: '#cfcfcf' });
@@ -16,7 +16,10 @@ export function setupInteractions(game: Game): void {
   interactables.add({
     object: cida.group,
     label: 'Falar com Dona Cida',
-    onInteract: () => hud.toast('Dona Cida: "Bom dia, vizinho!"'),
+    onInteract: () => {
+      hud.toast('Dona Cida: "Bom dia, vizinho!"');
+      flags.set('talked_cida');
+    },
   });
 
   // Totem Cidadão (a tela de totem completa vem na T16/T17)

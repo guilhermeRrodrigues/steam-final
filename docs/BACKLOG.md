@@ -62,7 +62,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   **Pronto quando:** um NPC de teste tem diálogo com pelo menos uma escolha que altera uma flag.
   **Depende de:** T09, T11
 
-- [ ] **T11 — Flags e missões**
+- [x] **T11 — Flags e missões**
   `src/systems/Flags.ts` e `src/systems/Quests.ts` + `src/data/quests.json`.
   **Pronto quando:** missões avançam automaticamente quando as flags exigidas são definidas.
   **Depende de:** T08

@@ -7,6 +7,9 @@ import { Interactables, type Interactable } from '../world/Interactable';
 import { setupInteractions } from '../world/Interactions';
 import type { Npc } from '../world/Npc';
 import { Hud } from '../ui/Hud';
+import { Flags } from '../systems/Flags';
+import { Quests, type QuestDef } from '../systems/Quests';
+import questData from '../data/quests.json';
 
 /**
  * Estados do jogo:
@@ -30,6 +33,8 @@ export class Game {
   readonly interactables = new Interactables();
   readonly npcs: Npc[] = [];
   readonly hud: Hud;
+  readonly flags = new Flags();
+  readonly quests = new Quests(questData as QuestDef[], this.flags);
   /** `?debug` na URL: permite jogar sem pointer lock (olhar arrastando o mouse). */
   readonly debug = new URLSearchParams(location.search).has('debug');
   private readonly timer = new THREE.Timer();
@@ -55,6 +60,9 @@ export class Game {
     this.placePlayerAtSpawn();
 
     this.hud = new Hud(this.container);
+    this.quests.onEvent((e) =>
+      this.hud.toast(e.type === 'completed' ? `✔ Missão concluída: ${e.quest.title}` : `Nova missão: ${e.quest.title}`),
+    );
     setupInteractions(this);
 
     this.input = new Input(this.renderer.domElement, this.debug);

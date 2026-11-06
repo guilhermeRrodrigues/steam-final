@@ -1,0 +1,22 @@
+[
+  {
+    "id": "chegada",
+    "title": "Chegada a Nova Aurora",
+    "objective": "Converse com a vizinha, Dona Cida.",
+    "completeWhen": "talked_cida"
+  },
+  {
+    "id": "id_digital",
+    "title": "Obter o ID Digital",
+    "objective": "Use o Totem Cidadão na Praça da Inovação.",
+    "requires": ["talked_cida"],
+    "completeWhen": "has_digital_id"
+  },
+  {
+    "id": "centro_empregos",
+    "title": "Procurar emprego",
+    "objective": "Vá até o Centro de Empregos.",
+    "requires": ["has_digital_id"],
+    "completeWhen": "visited_job_center"
+  }
+]
