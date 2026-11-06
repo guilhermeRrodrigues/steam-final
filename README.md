@@ -19,6 +19,8 @@ npm run dev
 
 Abra o endereço mostrado no terminal (normalmente http://localhost:5173).
 
+Dica para desenvolvimento: abra `http://localhost:5173/?debug` para jogar sem capturar o mouse (olhe arrastando com o botão pressionado). O objeto `game` fica disponível no console do navegador.
+
 ### Build de produção
 
 ```bash
