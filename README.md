@@ -61,4 +61,10 @@ src/
 
 ## Deploy
 
-O projeto é um site estático. Na Vercel: **Add New → Project**, importe este repositório e mantenha o preset **Vite** (build `npm run build`, output `dist`).
+O projeto é um site estático, e a configuração está em `vercel.json`. Na Vercel:
+
+1. **Add New → Project** e importe este repositório.
+2. Confirme o preset **Vite** (build `npm run build`, output `dist`) e clique em **Deploy**.
+3. A cada push, a Vercel publica uma nova versão.
+
+**Jogo publicado:** _(adicionar o link da Vercel aqui)_

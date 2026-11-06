@@ -43,6 +43,7 @@ Legenda: **Pronto quando** = critério de aceite · **Depende de** = tasks que p
   `vercel.json` + primeiro deploy; link anotado no README.
   **Pronto quando:** o jogo abre por uma URL pública da Vercel.
   **Depende de:** T01
+  **Status:** `vercel.json` criado; falta importar o repositório na Vercel e anotar o link no README.
 
 ## M1 – Sistemas
 
