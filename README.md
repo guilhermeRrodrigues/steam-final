@@ -69,4 +69,6 @@ O projeto é um site estático, e a configuração está em `vercel.json`. Na Ve
 2. Confirme o preset **Vite** (build `npm run build`, output `dist`) e clique em **Deploy**.
 3. A cada push, a Vercel publica uma nova versão.
 
+**Branch de produção:** `main` (cada push nela gera um novo deploy na Vercel).
+
 **Jogo publicado:** _(adicionar o link da Vercel aqui)_
